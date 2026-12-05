@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EvidenceRegion",
+  "type": "object",
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "page_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "x0": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "y0": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "x1": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "y1": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "rotation": {
+      "enum": [
+        0,
+        90,
+        180,
+        270
+      ]
+    },
+    "region_version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "asset_id",
+    "page_no",
+    "x0",
+    "y0",
+    "x1",
+    "y1",
+    "rotation",
+    "region_version"
+  ],
+  "additionalProperties": false
+}

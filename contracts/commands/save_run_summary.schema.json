@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "save_run_summary",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 500
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    },
+    "next_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    }
+  },
+  "required": [
+    "task_id",
+    "outcome",
+    "evidence_refs",
+    "unresolved",
+    "next_actions"
+  ],
+  "additionalProperties": false,
+  "description": "R-M12-06: 状态摘要与交接。结构验证后必须执行本模块的语义/授权/事务检查。对象快照需按业务类型再严格验证，不能直接写库。"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "confirm_order",
+  "type": "object",
+  "properties": {
+    "quote_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "delivery_plan": {
+      "type": "object",
+      "maxProperties": 100,
+      "description": "只允许SPEC定义的业务快照键；此契约是边界schema，应用服务必须使用按类型的严格serializer。"
+    },
+    "credit_policy_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "quote_id",
+    "delivery_plan",
+    "credit_policy_id"
+  ],
+  "additionalProperties": false,
+  "description": "R-M03-03: 信用检查与订单确认。结构验证后必须执行本模块的语义/授权/事务检查。对象快照需按业务类型再严格验证，不能直接写库。"
+}

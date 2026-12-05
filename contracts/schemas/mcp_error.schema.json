@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCPErrorV12",
+  "type": "object",
+  "properties": {
+    "code": {
+      "enum": [
+        "FORBIDDEN",
+        "AUTH_REQUIRED",
+        "VALIDATION_FAILED",
+        "VERSION_CONFLICT",
+        "IDEMPOTENCY_CONFLICT",
+        "RESULT_UNKNOWN",
+        "CAPABILITY_UNAVAILABLE",
+        "RATE_LIMITED",
+        "SNAPSHOT_EXPIRED",
+        "TRANSIENT_UNAVAILABLE"
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "command_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "safe_action": {
+      "enum": [
+        "STOP",
+        "REAUTH_HUMAN",
+        "REFRESH_CONTEXT",
+        "LOOKUP_ONLY",
+        "CORRECT_REVISION",
+        "WAIT",
+        "ELIGIBLE_FALLBACK_IF_PROVEN_NOT_SUBMITTED"
+      ]
+    },
+    "no_side_effect_confirmed": {
+      "type": "boolean"
+    },
+    "retry_after_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "command_id",
+    "safe_action",
+    "no_side_effect_confirmed",
+    "retry_after_seconds"
+  ],
+  "additionalProperties": false
+}

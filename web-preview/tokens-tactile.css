@@ -1,0 +1,51 @@
+/* TradeOS Sea-Glass Optical Materiality Tokens (Drop-in Upgrade over v40 tokens.css)
+   解决原版 v40 平涂灰白雾化缺乏玻璃折射厚度的问题：
+   1. 背景叠加三束低饱和海岸散射光斑（让 backdrop-filter 真正产生折射明暗变化）
+   2. 138° 斜向切角高光边框遮罩（替代死板的单边白描边）
+   3. 区分三层物理深度：凸起石英卡（quartz）、主磨砂板（plate）、凹刻玻璃槽（well）
+   4. 2.6% 微米级矿物噪点消除渐变色带，赋予磨砂触感 */
+
+:root {
+  --g1:#6d8896; --g2:#9eb5bc; --g3:#d5e7e2; --g4:#f1f9f6;
+  --ink:#0e2130; --muted:#344a5b; --faint:#6d8290;
+  --navy:#193346; --on-navy:#f2f7f9;
+  --danger:#7f221c; --warn:#683800;
+  --danger-mark:#b4423c; --warn-mark:#9a6420; --other-mark:#4b6a80;
+  --brand:#d63d35; --on-color:#fff;
+  --solid:#eef7f4;
+  --hatch:rgba(25,51,70,.22);
+  --line:rgba(20,46,66,.085);
+
+  /* Optical Plates & Directional Specular Rim */
+  --frame-bg:rgba(255,255,255,.13);
+  --plate-bg:linear-gradient(155deg, rgba(255,255,255,.46) 0%, rgba(255,255,255,.22) 52%, rgba(255,255,255,.28) 100%);
+  --plate-shadow:
+    0 1px 2px rgba(14,33,48,.035),
+    0 12px 28px -6px rgba(14,33,48,.065),
+    0 28px 56px -16px rgba(14,33,48,.055),
+    inset 0 -1px 0 rgba(14,33,48,.035);
+  --rim-grad:linear-gradient(138deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.26) 36%, rgba(255,255,255,.08) 68%, rgba(255,255,255,.44) 100%);
+
+  /* Raised Refractive Quartz ("下一步"焦点内卡) */
+  --quartz-bg:
+    radial-gradient(280px 140px at 12% 0%, rgba(255,255,255,.62), transparent 72%),
+    linear-gradient(160deg, rgba(255,255,255,.54) 0%, rgba(243,250,247,.26) 100%);
+  --quartz-shadow:
+    0 10px 26px -6px rgba(14,33,48,.08),
+    0 2px 5px rgba(14,33,48,.04),
+    inset 0 1px 0 rgba(255,255,255,.92);
+
+  /* Recessed Carved Glass Well (按到期七格槽、查找槽、资金进度槽) */
+  --well-bg:rgba(18,42,60,.042);
+  --well-shadow:inset 0 1.5px 3px rgba(14,33,48,.075), inset 0 0 0 1px rgba(14,33,48,.06), 0 1px 0 rgba(255,255,255,.62);
+
+  /* Controls */
+  --ctl-glass:linear-gradient(180deg, rgba(255,255,255,.48), rgba(255,255,255,.26));
+  --ctl-shadow:inset 0 1px 0 rgba(255,255,255,.78), 0 1px 2px rgba(14,33,48,.06), 0 0 0 1px rgba(20,46,66,.07);
+  --navy-btn:linear-gradient(180deg, #234258 0%, #162d3e 100%);
+  --navy-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px rgba(22,45,62,.22), 0 1px 2px rgba(14,33,48,.16);
+
+  --num:"Urbanist","Avenir Next","Helvetica Neue","Noto Sans SC",system-ui,sans-serif;
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --frost-lg:blur(28px) saturate(142%);
+}

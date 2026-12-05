@@ -1,0 +1,1629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommandResult",
+  "$defs": {
+    "m07_replacement": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "before_record_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "after_record_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "region_version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "id",
+              "before_record_version",
+              "after_record_version",
+              "region_version"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "record_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "region_version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "region_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "minItems": 1,
+                "maxItems": 500,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "record_version",
+              "region_version",
+              "region_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "inputs",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "m07_review_snapshot": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ticket_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ticket_record_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "region_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_asset_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "confirmed_fields": {
+          "type": "object",
+          "properties": {
+            "document_type": {
+              "const": "customs_assessment"
+            },
+            "subject_company_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              ]
+            },
+            "assessment_ref": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/customs_confirmed_fields/properties/assessment_ref"
+                }
+              ]
+            },
+            "assessed_at": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date"
+                }
+              ]
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              ]
+            },
+            "total_amount": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/customs_confirmed_fields/properties/total_amount"
+                }
+              ]
+            },
+            "tax_lines": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/customs_confirmed_fields/properties/tax_lines"
+                }
+              ]
+            }
+          },
+          "required": [
+            "document_type"
+          ],
+          "additionalProperties": false
+        },
+        "unknown_fields": {
+          "$ref": "../commands/confirm_ticket.schema.json#/properties/unknown_fields"
+        },
+        "correction_reasons": {
+          "$ref": "../commands/confirm_ticket.schema.json#/properties/correction_reasons"
+        },
+        "tax_review_confirmed": {
+          "type": "boolean"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schema_version",
+        "ticket_id",
+        "ticket_record_version",
+        "region_version",
+        "source_asset_id",
+        "source_sha256",
+        "confirmed_fields",
+        "unknown_fields",
+        "correction_reasons",
+        "tax_review_confirmed",
+        "reviewer_id",
+        "reviewed_at"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tax_review_confirmed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confirmed_fields": {
+                "$ref": "../commands/confirm_ticket.schema.json#/$defs/customs_confirmed_fields",
+                "required": [
+                  "document_type",
+                  "subject_company_id",
+                  "assessment_ref",
+                  "assessed_at",
+                  "currency",
+                  "total_amount",
+                  "tax_lines"
+                ]
+              },
+              "unknown_fields": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "m07_shareholder_review_snapshot": {
+      "type": "object",
+      "description": "股东两类证据的确认快照（B-M09-08 FE09）：沿评税快照的票据、定位、hash、字段与确认人时间，另加source_storage_version；不带tax_review_confirmed。",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "ticket_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ticket_record_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "region_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_asset_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_storage_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirmed_fields": {
+          "type": "object",
+          "properties": {
+            "document_type": {
+              "enum": [
+                "shareholder_equity_evidence",
+                "shareholder_loan_agreement"
+              ]
+            },
+            "party_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/party_id"
+                }
+              ]
+            },
+            "shareholder_confirmed": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/shareholder_confirmed"
+                }
+              ]
+            },
+            "document_date": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/document_date"
+                }
+              ]
+            },
+            "cash_fact_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/cash_fact_id"
+                }
+              ]
+            },
+            "equity_confirmed": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/equity_confirmed"
+                }
+              ]
+            },
+            "repayable": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/repayable"
+                }
+              ]
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/currency"
+                }
+              ]
+            },
+            "gross": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_equity_confirmed_fields/properties/gross"
+                }
+              ]
+            },
+            "loan_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/loan_id"
+                }
+              ]
+            },
+            "contract_principal_currency": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/contract_principal_currency"
+                }
+              ]
+            },
+            "interest_type": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/interest_type"
+                }
+              ]
+            },
+            "interest_basis": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/interest_basis"
+                }
+              ]
+            },
+            "interest_start_date": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/interest_start_date"
+                }
+              ]
+            },
+            "repayment_type": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/repayment_type"
+                }
+              ]
+            },
+            "maturity_date": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/maturity_date"
+                }
+              ]
+            },
+            "terms_version": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "../commands/confirm_ticket.schema.json#/$defs/shareholder_loan_confirmed_fields/properties/terms_version"
+                }
+              ]
+            }
+          },
+          "required": [
+            "document_type"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "document_type": {
+                    "const": "shareholder_equity_evidence"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "loan_id": false,
+                  "contract_principal_currency": false,
+                  "interest_type": false,
+                  "interest_basis": false,
+                  "interest_start_date": false,
+                  "repayment_type": false,
+                  "maturity_date": false,
+                  "terms_version": false
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "document_type": {
+                    "const": "shareholder_loan_agreement"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "cash_fact_id": false,
+                  "equity_confirmed": false,
+                  "repayable": false,
+                  "currency": false,
+                  "gross": false
+                }
+              }
+            }
+          ]
+        },
+        "unknown_fields": {
+          "$ref": "../commands/confirm_ticket.schema.json#/properties/unknown_fields"
+        },
+        "correction_reasons": {
+          "$ref": "../commands/confirm_ticket.schema.json#/properties/correction_reasons"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schema_version",
+        "ticket_id",
+        "ticket_record_version",
+        "region_version",
+        "source_asset_id",
+        "source_sha256",
+        "source_storage_version",
+        "confirmed_fields",
+        "unknown_fields",
+        "correction_reasons",
+        "reviewer_id",
+        "reviewed_at"
+      ],
+      "additionalProperties": false
+    },
+    "m07_packet": {
+      "type": "object",
+      "properties": {
+        "packet_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_type": {
+                "enum": [
+                  "DocumentAsset",
+                  "DocumentPage",
+                  "DocumentTicket"
+                ]
+              },
+              "entity_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "entity_type",
+              "entity_id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "packet_id",
+        "manifest_sha256",
+        "source_versions"
+      ],
+      "additionalProperties": false
+    },
+    "m07_base": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "receipt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "const": "APPLIED"
+        },
+        "business_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uniqueItems": true
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "entity_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "entity_id",
+              "version"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "first_channel": {
+          "enum": [
+            "WEB",
+            "MCP"
+          ]
+        },
+        "deduplicated": {
+          "type": "boolean"
+        },
+        "error_code": {
+          "type": "null"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "downstream_pending": {
+          "const": []
+        }
+      },
+      "required": [
+        "command_id",
+        "receipt_id",
+        "status",
+        "business_state",
+        "result_ids",
+        "versions",
+        "first_channel",
+        "deduplicated",
+        "error_code",
+        "as_of",
+        "downstream_pending"
+      ]
+    },
+    "m07_ingest_extra": {
+      "properties": {
+        "action": {
+          "enum": [
+            "ingest",
+            "update_preservation"
+          ]
+        },
+        "processing_state": {
+          "enum": [
+            "ready_for_review",
+            "stored_original_only"
+          ]
+        },
+        "processing_reason": {
+          "enum": [
+            null,
+            "IMAGE_PIXEL_LIMIT",
+            "PDF_PAGE_LIMIT",
+            "PARSE_RESOURCE_LIMIT",
+            "RENDER_RESOURCE_LIMIT",
+            "IMAGE_ORIENTATION_UNSUPPORTED"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "processing_state",
+        "processing_reason"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "processing_state": {
+              "const": "ready_for_review"
+            },
+            "processing_reason": {
+              "const": null
+            }
+          }
+        },
+        {
+          "properties": {
+            "processing_state": {
+              "const": "stored_original_only"
+            },
+            "processing_reason": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "m07_segment_extra": {
+      "properties": {
+        "mode": {
+          "enum": [
+            "create",
+            "revise",
+            "replace"
+          ]
+        },
+        "replacement": {
+          "$ref": "#/$defs/m07_replacement"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "replace"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "replacement"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "replacement"
+          ]
+        }
+      }
+    },
+    "m07_confirm_extra": {
+      "properties": {
+        "action": {
+          "enum": [
+            "confirm",
+            "return_for_clarification"
+          ]
+        },
+        "review_snapshot": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/m07_review_snapshot"
+            },
+            {
+              "$ref": "#/$defs/m07_shareholder_review_snapshot"
+            },
+            {
+              "$ref": "#/$defs/m07_import_review_snapshot"
+            }
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "if": {
+        "properties": {
+          "action": {
+            "const": "return_for_clarification"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "review_snapshot"
+          ]
+        }
+      }
+    },
+    "m07_duplicate_extra": {
+      "properties": {
+        "decision": {
+          "enum": [
+            "confirm_duplicate",
+            "not_duplicate"
+          ]
+        }
+      },
+      "required": [
+        "decision"
+      ]
+    },
+    "m07_export_extra": {
+      "properties": {
+        "packet": {
+          "$ref": "#/$defs/m07_packet"
+        }
+      },
+      "required": [
+        "packet"
+      ]
+    },
+    "m07_extensions": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/m07_ingest_extra"
+        },
+        {
+          "$ref": "#/$defs/m07_segment_extra"
+        },
+        {
+          "$ref": "#/$defs/m07_confirm_extra"
+        },
+        {
+          "$ref": "#/$defs/m07_duplicate_extra"
+        },
+        {
+          "$ref": "#/$defs/m07_export_extra"
+        }
+      ]
+    },
+    "m07_post": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/m07_base"
+        },
+        {
+          "$ref": "#/$defs/m07_extensions"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "m07_get_applied": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/m07_base"
+        },
+        {
+          "$ref": "#/$defs/m07_extensions"
+        }
+      ],
+      "properties": {
+        "effect_state": {
+          "const": "applied"
+        },
+        "committed": {
+          "const": true
+        },
+        "external_status": {
+          "const": null
+        },
+        "result_source": {
+          "const": "receipt"
+        }
+      },
+      "required": [
+        "effect_state",
+        "committed",
+        "external_status",
+        "result_source"
+      ],
+      "unevaluatedProperties": false
+    },
+    "m07_staging": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "RECEIVED",
+            "REJECTED"
+          ]
+        },
+        "effect_state": {
+          "enum": [
+            "received",
+            "rejected"
+          ]
+        },
+        "committed": {
+          "const": false
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          ]
+        },
+        "external_status": {
+          "enum": [
+            "pending_external",
+            "ready_to_resume",
+            "rejected"
+          ]
+        },
+        "result_source": {
+          "const": "staging"
+        },
+        "stage": {
+          "enum": [
+            "queued",
+            "scanning",
+            "safety_check",
+            "deriving"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "command_id",
+        "status",
+        "effect_state",
+        "committed",
+        "error_code",
+        "external_status",
+        "result_source",
+        "as_of"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "external_status": {
+              "const": "pending_external"
+            },
+            "status": {
+              "const": "RECEIVED"
+            },
+            "effect_state": {
+              "const": "received"
+            },
+            "error_code": {
+              "const": "RESULT_UNKNOWN"
+            }
+          },
+          "required": [
+            "stage"
+          ],
+          "not": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "external_status": {
+              "const": "ready_to_resume"
+            },
+            "status": {
+              "const": "RECEIVED"
+            },
+            "effect_state": {
+              "const": "received"
+            },
+            "error_code": {
+              "const": null
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "stage"
+                ]
+              },
+              {
+                "required": [
+                  "reason"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "external_status": {
+              "const": "rejected"
+            },
+            "status": {
+              "const": "REJECTED"
+            },
+            "effect_state": {
+              "const": "rejected"
+            },
+            "error_code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "not": {
+            "required": [
+              "stage"
+            ]
+          }
+        }
+      ]
+    },
+    "m07_named": {
+      "type": "object",
+      "properties": {
+        "command_receipt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "command_name": {
+          "enum": [
+            "ingest_document",
+            "segment_tickets",
+            "confirm_ticket",
+            "flag_duplicate",
+            "export_evidence_packet"
+          ]
+        },
+        "status": {
+          "const": "APPLIED"
+        },
+        "http": {
+          "const": 201
+        },
+        "error_code": {
+          "const": null
+        },
+        "result_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "committed": {
+          "const": true
+        }
+      },
+      "required": [
+        "command_receipt_id",
+        "command_name",
+        "status",
+        "http",
+        "error_code",
+        "result_refs",
+        "committed"
+      ],
+      "additionalProperties": false
+    },
+    "m07_error": {
+      "type": "object",
+      "properties": {
+        "error_code": {
+          "allOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            {
+              "not": {
+                "const": "RESULT_UNKNOWN"
+              }
+            }
+          ]
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "command_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "error_code"
+      ],
+      "additionalProperties": false
+    },
+    "m07_upload": {
+      "type": "object",
+      "properties": {
+        "staged_blob_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500000000
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "complete": {
+          "const": true
+        }
+      },
+      "required": [
+        "staged_blob_id",
+        "bytes",
+        "sha256",
+        "complete"
+      ],
+      "additionalProperties": false
+    },
+    "m07_import_review_snapshot": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "company_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "import_binding": {
+          "type": "object",
+          "properties": {
+            "shipment_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "requirements_version_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "requirement_code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+            }
+          },
+          "required": [
+            "shipment_id",
+            "requirements_version_id",
+            "requirement_code"
+          ],
+          "additionalProperties": false
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+        },
+        "ticket_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "ticket_record_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "region_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_asset_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source_storage_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "confirmed_fields": {
+          "type": "object",
+          "properties": {
+            "document_type": {
+              "type": "string",
+              "const": "other_document"
+            },
+            "issuer_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "document_no": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "document_date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "document_type",
+            "issuer_name",
+            "document_no",
+            "document_date"
+          ],
+          "additionalProperties": false
+        },
+        "unknown_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "document_no",
+              "document_date"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 2
+        },
+        "correction_reasons": {
+          "type": "object",
+          "properties": {
+            "issuer_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "document_no": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "document_date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "reviewer_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?\\+00:00$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "company_id",
+        "import_binding",
+        "kind",
+        "ticket_id",
+        "ticket_record_version",
+        "region_version",
+        "source_asset_id",
+        "source_storage_version",
+        "source_sha256",
+        "confirmed_fields",
+        "unknown_fields",
+        "correction_reasons",
+        "reviewer_id",
+        "reviewed_at"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unknown_fields": {
+                "contains": {
+                  "const": "document_no"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confirmed_fields": {
+                "properties": {
+                  "document_no": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "confirmed_fields": {
+                "properties": {
+                  "document_no": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unknown_fields": {
+                "contains": {
+                  "const": "document_date"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confirmed_fields": {
+                "properties": {
+                  "document_date": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "confirmed_fields": {
+                "properties": {
+                  "document_date": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "applied",
+        "rejected",
+        "pending_external",
+        "needs_human"
+      ]
+    },
+    "result_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 500,
+      "uniqueItems": true
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "entity_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 500
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "command_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "committed": {
+      "type": "null"
+    },
+    "retry_same_identity_only": {
+      "const": true
+    },
+    "bank_checklist": {
+      "type": "object",
+      "description": "approve_payment_request decision=approve 时返回的人工银行执行清单，恰六键，值与该付款申请冻结值一致（M09 SPEC R-M09-05；B-M09-08 CR-M0908-E112-GAPS-20261027）。",
+      "properties": {
+        "payment_request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "party_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "beneficiary_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "payment_request_id",
+        "party_id",
+        "beneficiary_version_id",
+        "amount",
+        "currency",
+        "due_date"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "error_code"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "error_code": {
+            "const": "RESULT_UNKNOWN"
+          }
+        },
+        "required": [
+          "error_code"
+        ],
+        "not": {
+          "required": [
+            "status"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "error_code",
+          "command_id",
+          "committed",
+          "retry_same_identity_only"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "receipt_id"
+              ]
+            },
+            {
+              "required": [
+                "status"
+              ]
+            },
+            {
+              "required": [
+                "result_ids"
+              ]
+            },
+            {
+              "required": [
+                "versions"
+              ]
+            },
+            {
+              "required": [
+                "warnings"
+              ]
+            },
+            {
+              "required": [
+                "as_of"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "receipt_id",
+          "status",
+          "result_ids",
+          "versions",
+          "warnings",
+          "error_code",
+          "as_of"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "command_id"
+              ]
+            },
+            {
+              "required": [
+                "committed"
+              ]
+            },
+            {
+              "required": [
+                "retry_same_identity_only"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "error_code": {
+            "const": "RESULT_UNKNOWN"
+          }
+        },
+        "required": [
+          "error_code",
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "pending_external"
+          }
+        }
+      }
+    }
+  ],
+  "description": "通用已知结果保持原必填形状；新增本地COMMIT未知分支：HTTP503，error_code=RESULT_UNKNOWN、原command_id、committed=null、retry_same_identity_only=true，不要求/虚构receipt_id。旧FIRST-PG成功和查询沿用已验收形状，不因此改写历史。"
+}

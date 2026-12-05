@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "submit_action_proposal",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "lease_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 100,
+      "description": "只允许SPEC定义的业务快照键；此契约是边界schema，应用服务必须使用按类型的严格serializer。"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 500
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    }
+  },
+  "required": [
+    "task_id",
+    "lease_id",
+    "context_hash",
+    "action",
+    "parameters",
+    "evidence_refs",
+    "unknowns"
+  ],
+  "additionalProperties": false,
+  "description": "R-M12-04: 结构化提案与证据。结构验证后必须执行本模块的语义/授权/事务检查。对象快照需按业务类型再严格验证，不能直接写库。"
+}

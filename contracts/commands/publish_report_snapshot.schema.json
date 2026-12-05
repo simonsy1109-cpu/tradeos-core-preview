@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "publish_report_snapshot",
+  "type": "object",
+  "properties": {
+    "period_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "ledger_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "filters": {
+      "type": "object"
+    },
+    "supersedes_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "period_id",
+    "ledger_revision",
+    "as_of",
+    "filters"
+  ],
+  "additionalProperties": false,
+  "description": "R-V13-23: 完整财务报表与下钻（ReportSnapshot最小发布）。结构验证后必须执行本模块的语义/授权/事务检查，不能直接写库。"
+}

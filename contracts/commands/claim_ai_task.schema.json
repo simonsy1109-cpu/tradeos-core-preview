@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "claim_ai_task",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "client": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "client_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "session_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "task_id",
+    "client",
+    "client_version",
+    "session_ref"
+  ],
+  "additionalProperties": false,
+  "description": "R-M12-01: AI任务创建与领取。结构验证后必须执行本模块的语义/授权/事务检查。对象快照需按业务类型再严格验证，不能直接写库。"
+}

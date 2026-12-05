@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContextPacket",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "entity_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 500
+    },
+    "policy_versions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "maxItems": 500,
+      "uniqueItems": true
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 500
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 500
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    },
+    "classification": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "draft_quote",
+          "create_lead",
+          "log_interaction",
+          "create_purchase_request",
+          "capture_supplier_quote",
+          "submit_extraction",
+          "estimate_landed_cost",
+          "submit_management_note",
+          "create_claim"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "redaction_log": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    }
+  },
+  "required": [
+    "packet_id",
+    "task_id",
+    "company_id",
+    "as_of",
+    "expires_at",
+    "content_hash",
+    "source_versions",
+    "policy_versions",
+    "purpose",
+    "records",
+    "evidence_refs",
+    "unknowns",
+    "classification",
+    "truncated",
+    "allowed_actions",
+    "redaction_log"
+  ],
+  "additionalProperties": false
+}

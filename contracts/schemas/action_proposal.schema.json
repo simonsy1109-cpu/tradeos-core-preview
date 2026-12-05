@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActionProposal",
+  "type": "object",
+  "properties": {
+    "proposal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "lease_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "context_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action": {
+      "enum": [
+        "draft_quote",
+        "create_lead",
+        "log_interaction",
+        "create_purchase_request",
+        "capture_supplier_quote",
+        "submit_extraction",
+        "estimate_landed_cost",
+        "submit_management_note",
+        "create_claim"
+      ]
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 500
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 10000
+      },
+      "maxItems": 500
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "proposal_id",
+    "task_id",
+    "lease_id",
+    "context_hash",
+    "action",
+    "parameters",
+    "evidence_refs",
+    "unknowns",
+    "rationale"
+  ],
+  "additionalProperties": false
+}

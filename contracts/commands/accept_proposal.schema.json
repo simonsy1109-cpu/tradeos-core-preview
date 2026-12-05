@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "accept_proposal",
+  "type": "object",
+  "properties": {
+    "proposal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "proposal_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approval_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "reauth_proof": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    }
+  },
+  "required": [
+    "proposal_id",
+    "proposal_hash",
+    "approval_id",
+    "reauth_proof"
+  ],
+  "additionalProperties": false,
+  "description": "R-M12-05: 批准后受控执行。结构验证后必须执行本模块的语义/授权/事务检查。对象快照需按业务类型再严格验证，不能直接写库。"
+}

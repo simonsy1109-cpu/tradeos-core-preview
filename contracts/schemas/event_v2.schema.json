@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BusinessEventV2",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "schema_version": {
+      "const": 2
+    },
+    "event_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "entity_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "entity_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "entity_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_command_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trace_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "producer_module": {
+      "type": "string",
+      "pattern": "^M[0-9]{2}$"
+    },
+    "workflow_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "source_revision_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "facts_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "semantics": {
+      "enum": [
+        "IMMUTABLE_FACT",
+        "CURRENT_PROJECTION"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "schema_version",
+    "event_type",
+    "company_id",
+    "entity_type",
+    "entity_id",
+    "entity_version",
+    "source_command_id",
+    "causation_id",
+    "occurred_at",
+    "trace_id",
+    "producer_module",
+    "workflow_id",
+    "source_revision_ref",
+    "facts_hash",
+    "semantics"
+  ],
+  "additionalProperties": false
+}

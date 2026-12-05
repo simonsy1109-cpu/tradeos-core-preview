@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OperationReceiptV12",
+  "type": "object",
+  "properties": {
+    "command_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "receipt_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "NOT_RECEIVED",
+        "IN_PROGRESS",
+        "APPLIED",
+        "REJECTED",
+        "PENDING_EXTERNAL",
+        "UNKNOWN",
+        "NEEDS_HUMAN"
+      ]
+    },
+    "business_state": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "result_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "minItems": 0,
+      "maxItems": 200
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "entity_id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 200
+    },
+    "first_channel": {
+      "enum": [
+        "MCP_BUSINESS",
+        "VISION_UI",
+        "SEMANTIC_BROWSER",
+        "HUMAN_UI",
+        "SYSTEM"
+      ]
+    },
+    "deduplicated": {
+      "type": "boolean"
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "downstream_pending": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "minItems": 0,
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "command_id",
+    "receipt_id",
+    "status",
+    "business_state",
+    "result_ids",
+    "versions",
+    "first_channel",
+    "deduplicated",
+    "error_code",
+    "as_of",
+    "downstream_pending"
+  ],
+  "additionalProperties": false
+}

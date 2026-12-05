@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ServerGeneratedGuiSessionView",
+  "description": "Server-generated task projection; not a client authorization request. Channel is audit only.",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "company_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "principal_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "channel": {
+      "enum": [
+        "VISION_UI",
+        "SEMANTIC_BROWSER",
+        "HUMAN_UI",
+        "MCP_BUSINESS"
+      ]
+    },
+    "scope_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "client_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "client_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "READY",
+        "ACTIVE",
+        "WAITING_HUMAN",
+        "VERIFYING",
+        "COMPLETE",
+        "PAUSED",
+        "FAILED",
+        "EXPIRED"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "target_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "read",
+          "save_candidate",
+          "save_draft",
+          "submit_for_review",
+          "read_receipt",
+          "pause_task"
+        ]
+      }
+    },
+    "last_receipt_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "lease_expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "server_generated": {
+      "const": true
+    }
+  },
+  "required": [
+    "session_id",
+    "task_id",
+    "company_id",
+    "principal_id",
+    "channel",
+    "scope_ref",
+    "client_name",
+    "client_version",
+    "state",
+    "target_id",
+    "target_version",
+    "allowed_actions",
+    "last_receipt_id",
+    "lease_expires_at",
+    "server_generated"
+  ],
+  "additionalProperties": false
+}
